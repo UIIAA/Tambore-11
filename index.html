@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Diagnóstico Tamboré 11 — Consulta Estratégica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #0b1412;
+    --bg-1: #11201c;
+    --bg-2: #17302a;
+    --ink: #f4ede1;
+    --ink-dim: #cdc3b0;
+    --ink-mute: #8a8575;
+    --gold: #c9a96a;
+    --gold-soft: #e8d5a8;
+    --line: rgba(201, 169, 106, 0.22);
+    --line-strong: rgba(201, 169, 106, 0.45);
+    --shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse at 20% 0%, #152a25 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 100%, #0e1f1a 0%, transparent 50%),
+      var(--bg-0);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: 0.005em;
+  }
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.035; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .app { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 48px 28px 80px; }
+
+  header.brand { display: flex; align-items: center; gap: 18px; padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 40px; }
+  .logo {
+    width: 64px; height: 64px; border: 1.5px solid var(--gold);
+    display: grid; place-items: center;
+    font-family: 'Cormorant Garamond', serif; font-weight: 600; color: var(--gold);
+    position: relative; flex-shrink: 0;
+  }
+  .logo::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(201, 169, 106, 0.25); }
+  .logo span { font-size: 22px; line-height: 1; letter-spacing: 0.02em; position: relative; z-index: 1; }
+  .brand-text .eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.32em; color: var(--gold); font-weight: 500; }
+  .brand-text h1 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 28px; margin: 4px 0 0; letter-spacing: 0.01em; }
+  .brand-text h1 em { font-style: italic; color: var(--gold-soft); }
+
+  .progress-wrap { margin-bottom: 36px; }
+  .progress-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--ink-mute); margin-bottom: 10px; }
+  .progress-meta .eixo-label { color: var(--gold); }
+  .progress-track { height: 2px; background: var(--line); position: relative; overflow: hidden; }
+  .progress-fill { position: absolute; inset: 0; background: linear-gradient(90deg, var(--gold) 0%, var(--gold-soft) 100%); transform-origin: left; transition: transform 0.5s cubic-bezier(.2,.7,.2,1); }
+
+  .card {
+    background: linear-gradient(180deg, rgba(23,48,42,0.55) 0%, rgba(17,32,28,0.35) 100%);
+    border: 1px solid var(--line); padding: 44px 40px 40px; position: relative;
+    box-shadow: var(--shadow); backdrop-filter: blur(8px);
+    min-height: 360px; display: flex; flex-direction: column;
+  }
+  .card::before { content: ''; position: absolute; top: 12px; left: 12px; right: 12px; bottom: 12px; border: 1px solid rgba(201, 169, 106, 0.08); pointer-events: none; }
+  .eixo-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.32em; color: var(--gold); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; position: relative; }
+  .eixo-tag::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
+  .question { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 26px; line-height: 1.3; margin: 0 0 24px; color: var(--ink); letter-spacing: 0.005em; position: relative; }
+
+  textarea, input[type=text], input[type=email] {
+    width: 100%; background: rgba(11,20,18,0.6); border: 1px solid var(--line);
+    color: var(--ink); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.6;
+    padding: 16px 18px; resize: vertical; transition: border 0.2s, background 0.2s; outline: none;
+  }
+  textarea { min-height: 130px; }
+  textarea:focus, input:focus { border-color: var(--gold); background: rgba(11,20,18,0.9); }
+  textarea::placeholder, input::placeholder { color: var(--ink-mute); font-style: italic; }
+
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 14px; position: relative; }
+  button {
+    font-family: 'Inter', sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.28em;
+    background: transparent; color: var(--ink-dim); border: 1px solid var(--line);
+    padding: 14px 26px; cursor: pointer; transition: all 0.25s; font-weight: 500;
+  }
+  button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  button:disabled { opacity: 0.3; cursor: not-allowed; }
+  button.primary { background: var(--gold); color: var(--bg-0); border-color: var(--gold); }
+  button.primary:hover:not(:disabled) { background: var(--gold-soft); border-color: var(--gold-soft); color: var(--bg-0); }
+
+  .screen-intro, .screen-outro { text-align: center; padding: 20px 10px; position: relative; }
+  .screen-intro h2, .screen-outro h2 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 38px; margin: 20px 0 14px; letter-spacing: 0.005em; }
+  .screen-intro p, .screen-outro p { color: var(--ink-dim); font-size: 15px; line-height: 1.75; max-width: 520px; margin: 0 auto 16px; }
+  .ornament { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--gold); margin: 24px 0; }
+  .ornament::before, .ornament::after { content: ''; height: 1px; width: 60px; background: var(--gold); opacity: 0.5; }
+  .ornament-dot { width: 6px; height: 6px; border: 1px solid var(--gold); transform: rotate(45deg); }
+
+  .id-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; text-align: left; }
+  .id-fields .full { grid-column: 1 / -1; }
+  .id-fields label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.22em; color: var(--ink-mute); margin-bottom: 6px; }
+
+  .summary { text-align: left; }
+  .summary h3 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 22px; color: var(--gold); margin: 28px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .summary .qa { margin: 14px 0; }
+  .summary .q { font-size: 12px; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .summary .a { font-size: 14px; color: var(--ink); line-height: 1.6; white-space: pre-wrap; }
+  .summary .a.empty { color: var(--ink-mute); font-style: italic; }
+
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--gold); color: var(--bg-0); padding: 12px 22px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 100; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .fade-in { animation: fade 0.5s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  footer { margin-top: 40px; text-align: center; font-size: 10px; text-transform: uppercase; letter-spacing: 0.24em; color: var(--ink-mute); }
+
+  .hidden { display: none !important; }
+  .outro-actions { margin-top: 36px; flex-wrap: wrap; gap: 10px; }
+  .outro-actions .group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hint-small { margin-top: 18px; font-size: 11px; color: var(--ink-mute); }
+  .hint-small a { color: var(--ink-mute); text-decoration: underline; cursor: pointer; }
+
+  @media (max-width: 640px) {
+    .app { padding: 32px 18px 60px; }
+    .card { padding: 32px 22px 28px; }
+    .brand-text h1 { font-size: 22px; }
+    .question { font-size: 21px; }
+    .screen-intro h2, .screen-outro h2 { font-size: 28px; }
+    .id-fields { grid-template-columns: 1fr; }
+    button { padding: 12px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="app">
+
+  <header class="brand">
+    <div class="logo"><span>T11</span></div>
+    <div class="brand-text">
+      <div class="eyebrow">Condomínio Tamboré 11 · Alphaville</div>
+      <h1>Consulta <em>Estratégica</em></h1>
+    </div>
+  </header>
+
+  <div class="progress-wrap hidden" id="progressWrap">
+    <div class="progress-meta">
+      <span class="eixo-label" id="eixoLabel">—</span>
+      <span id="counter">0 / 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="transform:scaleX(0)"></div></div>
+  </div>
+
+  <main id="main"></main>
+
+  <footer>Tamboré 11 &nbsp;·&nbsp; Diagnóstico Estratégico &nbsp;·&nbsp; 2026</footer>
+</div>
+
+<div class="toast" id="toast">Copiado</div>
+
+<script>
+// ============================================================
+// CONFIG — cole aqui a URL do Google Apps Script Web App
+// ============================================================
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbx2GytuNzi8rrY0n8wV8DCxlIKWPc4NXazQia7kglReoG1XMNwf9mTEvUUYPsotK36t2A/exec";
+
+const QUESTIONS = [
+  { eixo: "Manutenção", q: "Quais são os principais problemas HOJE?" },
+  { eixo: "Manutenção", q: "O que já fizemos nos últimos anos?" },
+  { eixo: "Manutenção", q: "O que vai mudar objetivamente?" },
+  { eixo: "Manutenção", q: "Existe plano preventivo?" },
+
+  { eixo: "Financeiro / Transparência", q: "Como é a prestação de contas hoje?" },
+  { eixo: "Financeiro / Transparência", q: "O que vamos melhorar?" },
+  { eixo: "Financeiro / Transparência", q: "Qual nosso número forte (economia, eficiência, controle)?" },
+
+  { eixo: "Comunicação", q: "O que NÃO fazemos hoje que deveríamos?" },
+  { eixo: "Comunicação", q: "O que vai ser criado? (app, canal, prazo de resposta, etc.)" },
+  { eixo: "Comunicação", q: "Existe ideia de SLA de resposta?" },
+
+  { eixo: "Segurança", q: "Quais são os números reais?" },
+  { eixo: "Segurança", q: "O que já foi implementado? (IA, câmeras, etc.)" },
+  { eixo: "Segurança", q: "O que ainda pode evoluir?" },
+
+  { eixo: "Obras / Estrutura", q: "Tem problema hoje? (queda de energia, etc.)" },
+  { eixo: "Obras / Estrutura", q: "O que será feito de concreto?" },
+  { eixo: "Obras / Estrutura", q: "Existe plano técnico estruturado?" },
+
+  { eixo: "Experiência do Morador", q: "Eventos — como estão hoje e o que pode evoluir?" },
+  { eixo: "Experiência do Morador", q: "Uso das áreas comuns?" },
+  { eixo: "Experiência do Morador", q: "Convivência?" },
+  { eixo: "Experiência do Morador", q: "O que melhora a vida real das pessoas?" },
+
+  { eixo: "Governança", q: "O que já fazemos bem?" },
+  { eixo: "Governança", q: "O que pode evoluir sem burocratizar demais?" },
+];
+
+const STORAGE_KEY = "tambore11_diag_v1";
+if (location.search.includes('reset')) {
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  history.replaceState(null, '', location.pathname);
+}
+const state = loadState() || { step: -1, identity: { nome: "", unidade: "", email: "" }, answers: {} };
+const main = document.getElementById('main');
+const progressWrap = document.getElementById('progressWrap');
+const progressFill = document.getElementById('progressFill');
+const eixoLabel = document.getElementById('eixoLabel');
+const counter = document.getElementById('counter');
+
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+function loadState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e) { return null; } }
+function clearState() { try { localStorage.removeItem(STORAGE_KEY); } catch(e) {} }
+
+// Safe DOM builder — no HTML strings, no XSS risk
+function h(tag, attrs, children) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'value') el.value = v;
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else el.setAttribute(k, v);
+    }
+  }
+  if (children) {
+    (Array.isArray(children) ? children : [children]).forEach(c => {
+      if (c == null || c === false) return;
+      el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+  }
+  return el;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+function render() {
+  const total = QUESTIONS.length;
+  clear(main);
+  if (state.step === -1) { renderIntro(); progressWrap.classList.add('hidden'); return; }
+  if (state.step >= total) { renderOutro(); progressWrap.classList.add('hidden'); return; }
+
+  progressWrap.classList.remove('hidden');
+  const current = QUESTIONS[state.step];
+  progressFill.style.transform = 'scaleX(' + (state.step / total) + ')';
+  eixoLabel.textContent = current.eixo;
+  counter.textContent = (state.step + 1) + ' / ' + total;
+
+  const val = state.answers[state.step] || "";
+  const ta = h('textarea', {
+    id: 'answer',
+    placeholder: 'Escreva com liberdade — seja direto e honesto.',
+    oninput: () => { state.answers[state.step] = ta.value; saveState(); }
+  });
+  ta.value = val;
+
+  const prevBtn = h('button', {
+    id: 'prev',
+    disabled: state.step === 0 ? 'disabled' : null,
+    onclick: () => { state.step--; saveState(); render(); }
+  }, '← Anterior');
+
+  const nextBtn = h('button', {
+    class: 'primary',
+    onclick: () => { state.step++; saveState(); render(); }
+  }, state.step === total - 1 ? 'Revisar →' : 'Próxima →');
+
+  const card = h('div', { class: 'card fade-in' }, [
+    h('div', { class: 'eixo-tag' }, current.eixo),
+    h('h2', { class: 'question' }, current.q),
+    ta,
+    h('div', { class: 'nav' }, [prevBtn, nextBtn]),
+  ]);
+  main.appendChild(card);
+  ta.focus();
+  const len = ta.value.length; ta.setSelectionRange(len, len);
+}
+
+function renderIntro() {
+  const nomeIn = h('input', { type: 'text', id: 'idNome', placeholder: 'Como prefere ser chamado' });
+  nomeIn.value = state.identity.nome;
+  const uniIn = h('input', { type: 'text', id: 'idUnidade', placeholder: 'Ex: Rua das Acácias, 45' });
+  uniIn.value = state.identity.unidade;
+  const emailIn = h('input', { type: 'email', id: 'idEmail', placeholder: 'para retorno, se desejar' });
+  emailIn.value = state.identity.email;
+
+  const idFields = h('div', { class: 'id-fields' }, [
+    h('div', null, [ h('label', null, 'Nome (opcional)'), nomeIn ]),
+    h('div', null, [ h('label', null, 'Unidade / Rua (opcional)'), uniIn ]),
+    h('div', { class: 'full' }, [ h('label', null, 'E-mail (opcional)'), emailIn ]),
+  ]);
+
+  const startBtn = h('button', {
+    class: 'primary',
+    onclick: () => {
+      state.identity.nome = nomeIn.value;
+      state.identity.unidade = uniIn.value;
+      state.identity.email = emailIn.value;
+      state.step = 0; saveState(); render();
+    }
+  }, 'Começar consulta →');
+
+  const children = [
+    h('div', { class: 'ornament' }, h('div', { class: 'ornament-dot' })),
+    h('div', { class: 'eyebrow', style: 'font-size:10px;text-transform:uppercase;letter-spacing:.32em;color:var(--gold)' }, 'Diagnóstico Estratégico'),
+    h('h2', null, 'Sua visão molda o próximo ciclo'),
+    h('p', null, 'Um questionário breve e direto sobre sete eixos do condomínio. São perguntas abertas — o valor está na honestidade, não no tamanho das respostas.'),
+    h('p', { style: 'color:var(--ink-mute);font-size:12px' }, 'Tempo estimado: 8–12 minutos · Suas respostas são salvas automaticamente no navegador.'),
+    idFields,
+    h('div', { class: 'nav', style: 'justify-content:center;margin-top:32px' }, startBtn),
+  ];
+
+  if (Object.keys(state.answers).length) {
+    const resetLink = h('a', {
+      onclick: (e) => {
+        e.preventDefault();
+        if (confirm('Limpar todas as respostas salvas?')) { clearState(); location.reload(); }
+      }
+    }, 'Limpar respostas salvas');
+    children.push(h('p', { class: 'hint-small' }, resetLink));
+  }
+
+  const card = h('div', { class: 'card fade-in' }, h('div', { class: 'screen-intro' }, children));
+  main.appendChild(card);
+}
+
+function buildSummary() {
+  const groups = {};
+  QUESTIONS.forEach((item, idx) => {
+    if (!groups[item.eixo]) groups[item.eixo] = [];
+    groups[item.eixo].push({ q: item.q, a: state.answers[idx] || "" });
+  });
+  return groups;
+}
+
+function summaryAsText() {
+  const groups = buildSummary();
+  let out = 'DIAGNÓSTICO ESTRATÉGICO — TAMBORÉ 11\n';
+  out += 'Data: ' + new Date().toLocaleDateString('pt-BR') + '\n';
+  if (state.identity.nome) out += 'Nome: ' + state.identity.nome + '\n';
+  if (state.identity.unidade) out += 'Unidade: ' + state.identity.unidade + '\n';
+  if (state.identity.email) out += 'E-mail: ' + state.identity.email + '\n';
+  out += '\n' + '='.repeat(60) + '\n\n';
+  Object.keys(groups).forEach(eixo => {
+    out += eixo.toUpperCase() + '\n' + '-'.repeat(eixo.length) + '\n';
+    groups[eixo].forEach(({q,a}) => { out += '• ' + q + '\n' + (a || '(em branco)') + '\n\n'; });
+    out += '\n';
+  });
+  return out.trim();
+}
+
+function renderOutro() {
+  const groups = buildSummary();
+  const answered = Object.values(state.answers).filter(v => v && v.trim()).length;
+
+  const summary = h('div', { class: 'summary' });
+
+  if (state.identity.nome || state.identity.unidade || state.identity.email) {
+    summary.appendChild(h('h3', null, 'Identificação'));
+    if (state.identity.nome) summary.appendChild(h('div', { class: 'qa' }, [h('div', { class: 'q' }, 'Nome'), h('div', { class: 'a' }, state.identity.nome)]));
+    if (state.identity.unidade) summary.appendChild(h('div', { class: 'qa' }, [h('div', { class: 'q' }, 'Unidade'), h('div', { class: 'a' }, state.identity.unidade)]));
+    if (state.identity.email) summary.appendChild(h('div', { class: 'qa' }, [h('div', { class: 'q' }, 'E-mail'), h('div', { class: 'a' }, state.identity.email)]));
+  }
+
+  Object.keys(groups).forEach(eixo => {
+    summary.appendChild(h('h3', null, eixo));
+    groups[eixo].forEach(({q,a}) => {
+      summary.appendChild(h('div', { class: 'qa' }, [
+        h('div', { class: 'q' }, q),
+        h('div', { class: 'a' + (a ? '' : ' empty') }, a || '— em branco —'),
+      ]));
+    });
+  });
+
+  const backBtn = h('button', {
+    onclick: () => { state.step = QUESTIONS.length - 1; saveState(); render(); }
+  }, '← Revisar respostas');
+
+  const copyBtn = h('button', {
+    onclick: () => {
+      navigator.clipboard.writeText(summaryAsText()).then(() => showToast('Copiado para a área de transferência'));
+    }
+  }, 'Copiar tudo');
+
+  const sendBtn = h('button', { class: 'primary', id: 'sendBtn', onclick: submit }, 'Enviar diagnóstico →');
+
+  const outro = h('div', { class: 'screen-outro' }, [
+    h('div', { class: 'ornament' }, h('div', { class: 'ornament-dot' })),
+    h('h2', null, 'Diagnóstico concluído'),
+    h('p', null, 'Você respondeu ' + answered + ' de ' + QUESTIONS.length + ' perguntas. Revise abaixo, copie o resultado ou envie diretamente.'),
+  ]);
+
+  const card = h('div', { class: 'card fade-in' }, [
+    outro,
+    summary,
+    h('div', { class: 'nav outro-actions' }, [
+      backBtn,
+      h('div', { class: 'group' }, [copyBtn, sendBtn]),
+    ]),
+  ]);
+  main.appendChild(card);
+}
+
+async function submit() {
+  const btn = document.getElementById('sendBtn');
+  const payload = {
+    timestamp: new Date().toISOString(),
+    identity: state.identity,
+    answers: QUESTIONS.map((item, idx) => ({ eixo: item.eixo, pergunta: item.q, resposta: state.answers[idx] || "" })),
+    textoFormatado: summaryAsText(),
+  };
+  if (!SHEETS_URL) {
+    const text = summaryAsText();
+    try { await navigator.clipboard.writeText(text); } catch(e) {}
+    alert('⚠️  Google Sheets ainda não configurado.\n\nO diagnóstico foi copiado para a área de transferência.\n\nPara envio automático, siga o README.md (Apps Script) e cole a URL na constante SHEETS_URL no topo do index.html.');
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  try {
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+    showToast('Diagnóstico enviado · obrigado');
+    btn.textContent = '✓ Enviado';
+    setTimeout(() => { clearState(); location.reload(); }, 2500);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Enviar diagnóstico →';
+    alert('Erro ao enviar. Copie manualmente e envie por outro meio.');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+    const main = document.getElementById('main');
+    const primary = main.querySelector('button.primary');
+    if (primary) primary.click();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
